@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเก็บออมเงิน ป.5</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js สำหรับวาดกราฟ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="text-white p-4 shadow-md sticky top-0 z-10 transition-colors duration-300 bg-emerald-600">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 text-xl font-bold">
+                <i class="fa-solid fa-piggy-bank text-2xl"></i>
+                <span>ระบบเก็บออมเงิน ป.5</span>
+                <span id="nav-badge" class="bg-emerald-500/50 text-xs px-2 py-1 rounded-full flex items-center gap-1 border border-emerald-400 ml-2">
+                    <i class="fa-solid fa-eye"></i> โหมดผู้ปกครอง
+                </span>
+            </div>
+            
+            <div id="nav-actions" class="flex gap-2"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto w-full p-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        
+        <!-- Sidebar: Student List -->
+        <div id="sidebar-container" class="lg:col-span-4 block">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-8rem)]">
+                <div class="p-4 bg-slate-100 border-b border-slate-200 flex justify-between items-center shrink-0">
+                    <h2 class="font-semibold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> รายชื่อนักเรียน
+                    </h2>
+                    <span id="grand-total-badge" class="text-xs px-2 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800">
+                        รวม 0 ฿
+                    </span>
+                </div>
+                
+                <div class="overflow-y-auto flex-1 no-scrollbar">
+                    <ul id="student-list" class="divide-y divide-slate-100"></ul>
+                </div>
+
+                <!-- Add Student Form (Admin Only) -->
+                <div id="add-student-container" class="hidden p-4 bg-indigo-50 border-t border-indigo-100 shrink-0">
+                    <form onsubmit="app.handleAddStudent(event)" class="flex gap-2">
+                        <input type="text" id="new-student-name" placeholder="เพิ่มชื่อนักเรียนใหม่..." class="flex-1 px-3 py-2 text-sm border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Panel: Transactions & Chart -->
+        <div id="main-panel-container" class="lg:col-span-8 hidden lg:block"></div>
+
+    </main>
+
+    <!-- Hidden file input for uploading images -->
+    <input type="file" id="hidden-image-input" class="hidden" accept="image/*" onchange="app.handleImageChange(event)">
+
+    <!-- Modal Login -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm">
+            <h3 class="text-xl font-bold mb-2 flex items-center gap-2 text-slate-800">
+                <i class="fa-solid fa-lock text-indigo-600"></i> ยืนยันตัวตนผู้ดูแล
+            </h3>
+            <p class="text-sm text-slate-500 mb-4">กรุณาใส่รหัสผ่านเพื่อเข้าสู่ระบบผู้ดูแล</p>
+            
+            <form onsubmit="app.handleLogin(event)">
+                <input type="password" id="admin-password" placeholder="รหัสผ่าน" class="w-full p-3 border rounded-xl mb-2 focus:outline-none focus:ring-2 transition-all border-slate-200 focus:ring-indigo-500" autofocus>
+                <p id="login-error" class="hidden text-red-500 text-xs mb-3">รหัสผ่านไม่ถูกต้อง</p>
+                
+                <div class="flex justify-end gap-2 mt-4">
+                    <button type="button" onclick="app.closeLoginModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium">เข้าสู่ระบบ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="export-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[55] p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm">
+            <h3 class="text-xl font-bold mb-2 flex items-center gap-2 text-slate-800" id="export-modal-title">
+                <i class="fa-solid fa-file-export text-indigo-600"></i> ตัวเลือกการส่งออก
+            </h3>
+            <p class="text-sm text-slate-500 mb-4">เลือกช่วงเวลาของข้อมูลที่ต้องการส่งออก</p>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-1">เลือกเดือน</label>
+                <select id="export-month-select" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                    <option value="all">ข้อมูลทั้งหมด</option>
+                </select>
+            </div>
+            
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" onclick="app.closeExportModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
+                <button type="button" onclick="app.confirmExport()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> ดาวน์โหลด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500 text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">ยืนยันการดำเนินการ</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-6">คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="app.closeConfirmModal()" class="px-5 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
+                <button id="confirm-btn" class="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-y-20 opacity-0 z-[100] flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-xl"></i>
+        <span id="toast-message" class="font-medium">ข้อความ</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex flex-col items-center justify-center z-[200]">
+        <div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center">
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-600 mb-4"></i>
+            <p id="loading-text" class="text-slate-700 font-medium">กำลังดำเนินการ...</p>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+        const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        // === นำ URL ของ Google Apps Script ที่คัดลอกมา มาวางแทนข้อความด้านล่างนี้เลยครับ ===
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbwoUhTOiOG-ODdA87oFWs3rDo0_aF7my4YcLVgU7HiqQmGAVJN6Omj_pU0MD1_U-0uo/exec';
+
+        const app = {
+            students: [],
+            transactions: [],
+            selectedStudentId: null,
+            viewMode: 'viewer', 
+            editingStudentId: null,
+            editStudentName: '',
+            uploadingStudentId: null,
+            chartInstance: null,
+            exportFormat: null,
+            confirmCallback: null,
+
+            async loadData() {
+                if (!GAS_URL || GAS_URL.includes('เอาลิงก์จาก')) {
+                    this.showToast('กรุณาใส่ลิงก์ GAS_URL ก่อนเริ่มใช้งานครับ');
+                    return;
+                }
+                this.showLoading(true, 'กำลังดึงข้อมูลจาก Google Sheets...');
+                try {
+                    const response = await fetch(GAS_URL);
+                    const data = await response.json();
+                    
+                    if (data.students && data.students.length > 0) this.students = data.students;
+                    if (data.transactions && data.transactions.length > 0) this.transactions = data.transactions;
+                    
+                    // หากยังไม่มีข้อมูลเลย ให้สร้างข้อมูลตั้งต้น
+                    if(this.students.length === 0) {
+                        this.students = [
+                            { id: 1, name: 'เด็กชายบัณฑิตวัฒน์ ทิศาครย์', image: '' },
+                            { id: 2, name: 'เด็กหญิงรัชนก ทับทิม', image: '' },
+                            { id: 3, name: 'เด็กหญิงธัญชนก ภัทรเคหะ', image: '' },
+                            { id: 4, name: 'เด็กหญิงกานต์ธิดา แซ่เล้า', image: '' },
+                            { id: 5, name: 'เด็กหญิงศิริรัศมี ระวังกัย', image: '' },
+                            { id: 6, name: 'เด็กหญิงทิพย์รัตน์ แซ่เล้า', image: '' }
+                        ];
+                    }
+                    this.renderAll();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    this.showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+                } finally {
+                    this.showLoading(false);
+                }
+            },
+
+            async saveData() {
+                if (!GAS_URL || GAS_URL.includes('เอาลิงก์จาก')) return;
+                this.showLoading(true, 'กำลังบันทึกข้อมูลลง Google Sheets...');
+                try {
+                    const response = await fetch(GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            students: this.students,
+                            transactions: this.transactions
+                        })
+                    });
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        this.showToast('บันทึกข้อมูลเรียบร้อยแล้ว');
+                    } else throw new Error(result.message);
+                } catch (e) {
+                    this.showToast('ไม่สามารถบันทึกได้ กรุณาลองใหม่');
+                } finally {
+                    this.showLoading(false);
+                }
+            },
+
+            showLoading(show, text) {
+                const overlay = document.getElementById('loading-overlay');
+                if (show) {
+                    document.getElementById('loading-text').innerText = text;
+                    overlay.classList.remove('hidden');
+                } else overlay.classList.add('hidden');
+            },
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-message').innerText = message;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+            },
+
+            getStudentTotals() {
+                const totals = {};
+                this.students.forEach(s => totals[s.id] = 0);
+                this.transactions.forEach(t => {
+                    if (totals[t.studentId] !== undefined) totals[t.studentId] += parseFloat(t.amount);
+                });
+                return totals;
+            },
+
+            getGrandTotal() {
+                const totals = this.getStudentTotals();
+                return Object.values(totals).reduce((sum, val) => sum + val, 0);
+            },
+
+            getSelectedStudentTransactions() {
+                return this.transactions.filter(t => t.studentId === this.selectedStudentId).sort((a, b) => new Date(b.date) - new Date(a.date));
+            },
+
+            getUniqueMonths() {
+                const months = new Set();
+                this.transactions.forEach(t => months.add(t.date.substring(0, 7)));
+                return Array.from(months).sort((a, b) => b.localeCompare(a));
+            },
+
+            formatMonthYear(yyyyMm) {
+                const [year, month] = yyyyMm.split('-');
+                return `${THAI_MONTHS_FULL[parseInt(month) - 1]} ${parseInt(year) + 543}`;
+            },
+
+            init() {
+                this.loadData();
+            },
+
+            renderAll() {
+                this.renderNavbar();
+                this.renderSidebar();
+                this.renderMainPanel();
+            },
+
+            renderNavbar() {
+                const nav = document.getElementById('navbar');
+                const badge = document.getElementById('nav-badge');
+                const actions = document.getElementById('nav-actions');
+
+                if (this.viewMode === 'admin') {
+                    nav.className = "text-white p-4 shadow-md sticky top-0 z-10 bg-indigo-700";
+                    badge.innerHTML = `<i class="fa-solid fa-shield-halved"></i> โหมดผู้ดูแล`;
+                    badge.className = "bg-indigo-500/50 text-xs px-2 py-1 rounded-full ml-2";
+                    actions.innerHTML = `
+                        <button onclick="app.saveData()" class="bg-amber-500 hover:bg-amber-400 px-3 py-2 rounded-lg text-sm font-medium border border-amber-500 shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> <span>บันทึก</span>
+                        </button>
+                        <button onclick="app.openExportModal('csv')" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-lg text-sm font-medium ml-2 flex items-center gap-1">
+                            <i class="fa-solid fa-file-excel"></i> <span class="hidden sm:inline">Excel</span>
+                        </button>
+                        <button onclick="app.openExportModal('word')" class="bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded-lg text-sm font-medium ml-2 flex items-center gap-1">
+                            <i class="fa-solid fa-file-word"></i> <span class="hidden sm:inline">Word</span>
+                        </button>
+                        <button onclick="app.handleLogout()" class="bg-red-500 hover:bg-red-400 px-3 py-2 rounded-lg text-sm font-medium ml-2">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    `;
+                } else {
+                    nav.className = "text-white p-4 shadow-md sticky top-0 z-10 bg-emerald-600";
+                    badge.innerHTML = `<i class="fa-solid fa-eye"></i> โหมดผู้ปกครอง`;
+                    badge.className = "bg-emerald-500/50 text-xs px-2 py-1 rounded-full ml-2";
+                    actions.innerHTML = `
+                        <button onclick="app.openLoginModal()" class="bg-emerald-700 hover:bg-emerald-800 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+                            <i class="fa-solid fa-lock"></i> <span>เข้าสู่ระบบครู</span>
+                        </button>
+                    `;
+                }
+                const gb = document.getElementById('grand-total-badge');
+                gb.innerText = `รวม ${this.getGrandTotal()} ฿`;
+                gb.className = `text-xs px-2 py-1 rounded-full font-semibold ${this.viewMode === 'admin' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}`;
+            },
+
+            renderSidebar() {
+                const ul = document.getElementById('student-list');
+                const totals = this.getStudentTotals();
+                let html = '';
+                
+                this.students.forEach(student => {
+                    const isSelected = this.selectedStudentId === student.id;
+                    const isEditing = this.editingStudentId === student.id;
+                    const avatar = student.image || DEFAULT_AVATAR;
+                    
+                    if (isEditing) {
+                        html += `<li><div class="p-3 bg-indigo-50 flex gap-2"><input type="text" id="edit-name-${student.id}" value="${this.editStudentName}" class="flex-1 px-2 py-1 border rounded text-sm"><button onclick="app.saveEditStudent(${student.id})" class="p-1.5 bg-indigo-600 text-white rounded"><i class="fa-solid fa-check"></i></button></div></li>`;
+                    } else {
+                        const bg = isSelected ? (this.viewMode === 'admin' ? 'bg-indigo-50' : 'bg-emerald-50') : 'hover:bg-slate-50';
+                        const txt = isSelected ? (this.viewMode === 'admin' ? 'text-indigo-700' : 'text-emerald-700') : 'text-slate-700';
+                        
+                        html += `
+                        <li class="group flex">
+                            <button onclick="app.selectStudent(${student.id})" class="flex-1 text-left p-4 flex justify-between items-center ${bg}">
+                                <div class="flex items-center gap-3">
+                                    <img src="${avatar}" class="w-10 h-10 rounded-full object-cover shadow-sm bg-white">
+                                    <span class="font-medium ${txt}">${student.name}</span>
+                                </div>
+                                <span class="font-bold text-sm bg-white px-2 py-1 rounded border">${totals[student.id] || 0} ฿</span>
+                            </button>
+                            ${this.viewMode === 'admin' ? `
+                            <div class="flex items-center gap-1 bg-white pr-3">
+                                <button onclick="app.startEditStudent(${student.id}, '${student.name}')" class="p-2 text-slate-400 hover:text-indigo-600"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="app.promptDeleteStudent(${student.id})" class="p-2 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                            </div>` : ''}
+                        </li>`;
+                    }
+                });
+                
+                ul.innerHTML = html;
+                document.getElementById('add-student-container').style.display = this.viewMode === 'admin' ? 'block' : 'none';
+
+                if (window.innerWidth < 1024) {
+                    document.getElementById('sidebar-container').classList.toggle('hidden', !!this.selectedStudentId);
+                    document.getElementById('main-panel-container').classList.toggle('hidden', !this.selectedStudentId);
+                }
+            },
+
+            renderMainPanel() {
+                const container = document.getElementById('main-panel-container');
+                if (!this.selectedStudentId) {
+                    container.innerHTML = `<div class="bg-white rounded-2xl border p-12 text-center text-slate-400 flex flex-col items-center justify-center h-full"><i class="fa-solid fa-chart-pie text-6xl mb-4"></i><p>เลือกรายชื่อนักเรียนเพื่อดูข้อมูล</p></div>`;
+                    if(this.chartInstance) this.chartInstance.destroy();
+                    return;
+                }
+
+                const student = this.students.find(s => s.id === this.selectedStudentId);
+                const totalAmount = this.getStudentTotals()[student.id] || 0;
+                const txs = this.getSelectedStudentTransactions();
+                const avatar = student.image || DEFAULT_AVATAR;
+                const today = new Date().toISOString().split('T')[0];
+                
+                let html = `
+                <div class="flex flex-col gap-6">
+                    <button onclick="app.selectStudent(null)" class="lg:hidden text-slate-500 font-medium mb-2"><i class="fa-solid fa-arrow-left"></i> กลับ</button>
+                    
+                    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+                        <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                            <div class="flex items-center gap-4">
+                                <div class="relative group cursor-pointer w-20 h-20" ${this.viewMode === 'admin' ? `onclick="app.triggerImageUpload(${student.id})"` : ''}>
+                                    <img src="${avatar}" class="w-20 h-20 rounded-full object-cover border-2 shadow-sm bg-white">
+                                    ${this.viewMode === 'admin' ? `<div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"><i class="fa-solid fa-camera text-white"></i></div>` : ''}
+                                </div>
+                                <div>
+                                    <h2 class="text-2xl font-bold">${student.name}</h2>
+                                    <p class="text-emerald-600"><i class="fa-solid fa-award"></i> ยอดออมสะสม ${totalAmount} บาท</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${this.viewMode === 'admin' ? `
+                        <div class="p-6">
+                            <form onsubmit="app.handleSaveTransaction(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div><label class="text-xs">วันที่</label><input type="date" id="t-date" value="${today}" class="w-full p-2 border rounded" required></div>
+                                <div><label class="text-xs">จำนวนเงิน</label><input type="number" id="t-amount" class="w-full p-2 border rounded" required></div>
+                                <div><label class="text-xs">หมายเหตุ</label><input type="text" id="t-note" class="w-full p-2 border rounded"></div>
+                                <div class="flex items-end"><button type="submit" class="w-full bg-indigo-600 text-white p-2 rounded">บันทึก</button></div>
+                            </form>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border p-6">
+                        <h3 class="font-semibold mb-4"><i class="fa-solid fa-chart-column"></i> สรุปรายเดือน</h3>
+                        <div class="h-64"><canvas id="myChart"></canvas></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border">
+                        <div class="p-4 bg-slate-50 border-b font-semibold">ประวัติฝากเงิน</div>
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 border-b text-sm"><tr><th class="p-3">วันที่</th><th class="p-3">หมายเหตุ</th><th class="p-3 text-right">จำนวน</th>${this.viewMode === 'admin' ? '<th></th>' : ''}</tr></thead>
+                            <tbody class="divide-y text-sm">
+                                ${txs.length === 0 ? '<tr><td colspan="4" class="p-6 text-center text-slate-400">ไม่มีข้อมูล</td></tr>' : 
+                                  txs.map(t => `<tr><td class="p-3">${t.date}</td><td class="p-3">${t.note}</td><td class="p-3 text-right text-emerald-600">+${t.amount} ฿</td>${this.viewMode === 'admin' ? `<td class="p-3 text-center"><button onclick="app.promptDeleteTransaction(${t.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+                
+                container.innerHTML = html;
+                setTimeout(() => this.renderChart(), 50);
+            },
+
+            renderChart() {
+                const ctx = document.getElementById('myChart');
+                if(!ctx) return;
+                if(this.chartInstance) this.chartInstance.destroy();
+
+                const monthly = new Array(12).fill(0);
+                this.getSelectedStudentTransactions().forEach(t => monthly[new Date(t.date).getMonth()] += parseFloat(t.amount));
+                
+                this.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: THAI_MONTHS, datasets: [{ data: monthly, backgroundColor: 'rgba(79,70,229,0.3)', borderColor: 'rgb(79,70,229)', borderWidth: 1 }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            },
+
+            selectStudent(id) { this.selectedStudentId = id; this.renderAll(); },
+            triggerImageUpload(id) { this.uploadingStudentId = id; document.getElementById('hidden-image-input').click(); },
+            
+            handleImageChange(e) {
+                const file = e.target.files[0];
+                if(!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if(w > 150) { h *= 150/w; w = 150; }
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        
+                        const std = this.students.find(s => s.id === this.uploadingStudentId);
+                        if(std) std.image = canvas.toDataURL('image/jpeg', 0.6);
+                        this.renderAll();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+            openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); document.getElementById('admin-password').value=''; },
+            closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); },
+            handleLogin(e) {
+                e.preventDefault();
+                if(document.getElementById('admin-password').value === '0000') {
+                    this.viewMode = 'admin'; this.closeLoginModal(); this.renderAll();
+                } else document.getElementById('login-error').classList.remove('hidden');
+            },
+            handleLogout() { this.viewMode = 'viewer'; this.renderAll(); },
+
+            handleAddStudent(e) {
+                e.preventDefault();
+                const v = document.getElementById('new-student-name').value.trim();
+                if(!v) return;
+                this.students.push({ id: Date.now(), name: v, image: '' });
+                this.renderAll();
+            },
+            
+            promptDeleteStudent(id) { this.showConfirmModal("ลบนักเรียน?", () => { this.students = this.students.filter(s=>s.id!==id); this.transactions = this.transactions.filter(t=>t.studentId!==id); if(this.selectedStudentId===id) this.selectedStudentId=null; this.renderAll(); }); },
+            startEditStudent(id, name) { this.editingStudentId = id; this.editStudentName = name; this.renderSidebar(); },
+            saveEditStudent(id) { const s=this.students.find(s=>s.id===id); if(s) s.name=document.getElementById(`edit-name-${id}`).value; this.editingStudentId=null; this.renderAll(); },
+            
+            handleSaveTransaction(e) {
+                e.preventDefault();
+                this.transactions.push({ id: Date.now(), studentId: this.selectedStudentId, amount: parseFloat(document.getElementById('t-amount').value), date: document.getElementById('t-date').value, note: document.getElementById('t-note').value });
+                this.renderAll();
+            },
+            promptDeleteTransaction(id) { this.showConfirmModal("ลบรายการ?", () => { this.transactions = this.transactions.filter(t=>t.id!==id); this.renderAll(); }); },
+
+            showConfirmModal(msg, cb) { this.confirmCallback = cb; document.getElementById('confirm-message').innerText = msg; document.getElementById('confirm-modal').classList.remove('hidden'); },
+            closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); },
+            
+            openExportModal(format) {
+                this.exportFormat = format;
+                const sel = document.getElementById('export-month-select');
+                sel.innerHTML = '<option value="all">ทั้งหมด</option>' + this.getUniqueMonths().map(m => `<option value="${m}">${this.formatMonthYear(m)}</option>`).join('');
+                document.getElementById('export-modal').classList.remove('hidden');
+            },
+            closeExportModal() { document.getElementById('export-modal').classList.add('hidden'); },
+            confirmExport() {
+                const m = document.getElementById('export-month-select').value;
+                this.closeExportModal();
+                if(this.exportFormat === 'csv') this.exportCSV(m); else this.exportWord(m);
+            },
+
+            exportCSV(fm) {
+                let csv = "\uFEFFวันที่,ชื่อ,จำนวน,หมายเหตุ\n";
+                let txs = this.transactions;
+                if(fm !== 'all') txs = txs.filter(t => t.date.startsWith(fm));
+                txs.forEach(t => csv += `${t.date},${this.students.find(s=>s.id===t.studentId)?.name||''},${t.amount},${t.note}\n`);
+                
+                const b = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = "export.csv"; l.click();
+            },
+
+            exportWord(fm) {
+                let txs = this.transactions;
+                if(fm !== 'all') txs = txs.filter(t => t.date.startsWith(fm));
+                let html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>body{font-family:'TH Sarabun New',sans-serif;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid black;padding:5px;}</style></head><body><h2>รายงาน</h2><table><tr><th>วันที่</th><th>ชื่อ</th><th>จำนวน</th></tr>";
+                txs.forEach(t => html += `<tr><td>${t.date}</td><td>${this.students.find(s=>s.id===t.studentId)?.name||''}</td><td>${t.amount}</td></tr>`);
+                html += "</table></body></html>";
+                
+                const b = new Blob(['\ufeff', html], { type: 'application/msword' });
+                const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = "export.doc"; l.click();
+            }
+        };
+
+        document.getElementById('confirm-btn').onclick = () => { if(app.confirmCallback) app.confirmCallback(); app.closeConfirmModal(); };
+        window.addEventListener('resize', () => { if(app.selectedStudentId) app.renderSidebar(); });
+        
+        app.init();
+    </script>
+</body>
+</html>
