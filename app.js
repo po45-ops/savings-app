@@ -318,7 +318,11 @@ const app={
 
   openModal(html,size='normal'){$('modal-content').className=`modal ${size}`;$('modal-body').innerHTML=html;$('modal-backdrop').classList.remove('hidden');$('modal-backdrop').classList.add('flex');document.body.classList.add('locked');},
   closeModal(){$('modal-backdrop').classList.add('hidden');$('modal-backdrop').classList.remove('flex');$('modal-body').innerHTML='';this.unlockBody();},
-  unlockBody(){if($('modal-backdrop').classList.contains('hidden')&&$('detail-backdrop').classList.contains('hidden'))document.body.classList.remove('locked');},
+  unlockBody(){
+    const modalOpen=$('modal-backdrop').classList.contains('flex');
+    const detailOpen=$('detail-backdrop').classList.contains('flex');
+    if(!modalOpen&&!detailOpen)document.body.classList.remove('locked');
+  },
 
   connection(status,text){$('connection-text').textContent=text;$('connection-dot').className=`dot ${status}`;},
   loading(show,text='กำลังดำเนินการ...'){$('loading-text').textContent=text;$('loading').classList.toggle('hidden',!show);$('loading').classList.toggle('flex',show);},
