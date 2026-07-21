@@ -1,550 +1,69 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบเก็บออมเงิน ป.5</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Sarabun -->
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js สำหรับวาดกราฟ -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Sarabun', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; color: #1e293b; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#059669">
+  <title>ระบบออมเงิน ป.5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--green:#059669;--green2:#047857;--mint:#ecfdf5;--slate:#0f172a;--muted:#64748b;--line:#e2e8f0;--red:#e11d48;--blue:#2563eb}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Sarabun',sans-serif;color:var(--slate);background:radial-gradient(circle at 8% 0,rgba(16,185,129,.12),transparent 32%),radial-gradient(circle at 100% 18%,rgba(59,130,246,.08),transparent 28%),#f8fafc}.locked{overflow:hidden}.hidden{display:none!important}.flex{display:flex!important}button,input{font:inherit}button{cursor:pointer}.topbar{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#059669,#047857 58%,#0f766e);box-shadow:0 18px 45px rgba(5,150,105,.22)}.topbar:before,.topbar:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}.topbar:before{width:250px;height:250px;right:-80px;top:-110px}.topbar:after{width:180px;height:180px;left:-70px;bottom:-100px}.wrap{position:relative;max-width:1180px;margin:auto;padding:22px 18px}.top-row,.brand-row,.brand,.mode-switch,.teacher-actions,.status-pill{display:flex;align-items:center}.top-row{justify-content:space-between;gap:12px;margin-bottom:20px}.status-pill{gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700;backdrop-filter:blur(12px)}.dot{width:8px;height:8px;border-radius:50%;background:#fcd34d}.dot.loading{animation:pulse 1.1s infinite}.dot.online{background:#86efac}.dot.offline{background:#fda4af}@keyframes pulse{50%{opacity:.35}}.mode-switch{gap:4px;padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(6,95,70,.35)}.mode{border:0;border-radius:11px;padding:9px 13px;background:transparent;color:#d1fae5;font-size:13px;font-weight:800}.mode.active{background:#fff;color:#047857;box-shadow:0 4px 12px rgba(0,0,0,.1)}.brand-row{justify-content:space-between;gap:22px}.brand{gap:15px}.logo-box{position:relative;width:76px;height:76px;flex:0 0 76px;border:0;border-radius:22px;background:#fff;color:#059669;box-shadow:0 12px 28px rgba(0,0,0,.16);overflow:hidden}.logo-box img{width:100%;height:100%;object-fit:contain;padding:8px}.logo-box>i{font-size:34px}.logo-hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(15,23,42,.58);opacity:0;transition:.2s}.logo-box:hover .logo-hint{opacity:1}.brand p{margin:0 0 3px;color:#a7f3d0;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}.brand h1{margin:0;font-size:34px;line-height:1.15}.brand small{display:block;margin-top:5px;color:#d1fae5;font-size:15px}.teacher-actions{display:none;justify-content:flex-end;flex-wrap:wrap;gap:8px}.teacher-actions button{border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:800}.teacher-actions button:nth-child(3){background:#fff;color:#047857}.teacher-actions button:last-child{background:#0f172a;border-color:#0f172a}.teacher-actions i{margin-right:7px}.main{max-width:1180px;margin:auto;padding:28px 16px 52px}.dashboard{position:relative;overflow:hidden;margin-bottom:27px;padding:25px;border:1px solid #d1fae5;border-radius:34px;background:linear-gradient(135deg,#ecfdf5,#fff 50%,#f0fdfa);box-shadow:0 14px 38px rgba(15,23,42,.07)}.dashboard:after{content:"\f555";position:absolute;right:-5px;top:-45px;font:900 185px/1 'Font Awesome 6 Free';color:rgba(6,95,70,.035)}.dashboard-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.35fr .65fr;gap:17px}.total-card{padding:24px;border:1px solid #d1fae5;border-radius:25px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px)}.total-title{display:flex;align-items:center;gap:14px;color:#047857;font-weight:800}.total-title i{display:grid;place-items:center;width:55px;height:55px;border-radius:17px;background:#059669;color:#fff;font-size:22px;box-shadow:0 12px 25px rgba(5,150,105,.25)}.total-number{margin:8px 0 14px;font-size:58px;font-weight:800;letter-spacing:-2px;color:#020617}.total-number span{font-size:22px;color:#94a3b8;letter-spacing:0}.updated{display:inline-block;padding:6px 11px;border-radius:999px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{padding:15px;border:1px solid #f1f5f9;border-radius:19px;background:#fff;box-shadow:0 5px 15px rgba(15,23,42,.04)}.stat i{display:grid;place-items:center;width:38px;height:38px;margin-bottom:9px;border-radius:12px;background:#ede9fe;color:#7c3aed}.stat.deposit i{background:#d1fae5;color:#059669}.stat.withdraw i{background:#ffe4e6;color:#e11d48}.stat.tx i{background:#dbeafe;color:#2563eb}.stat small{color:#64748b;font-weight:700}.stat strong{display:block;margin-top:3px;font-size:23px}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:14px}.section-head h2{margin:0;font-size:24px}.section-head h2 i{margin-right:8px;color:#f59e0b}.section-head p{margin:4px 0 0;color:#64748b;font-size:13px}.search{position:relative;width:310px}.search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8}.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid #dbe3ec;border-radius:15px;background:#fff;outline:none;box-shadow:0 4px 12px rgba(15,23,42,.04)}.search input:focus{border-color:#34d399;box-shadow:0 0 0 4px #d1fae5}.student-list{display:grid;gap:11px;margin-bottom:32px}.student-card{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;padding:14px 16px;border:2px solid #f1f5f9;border-radius:24px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.04);transition:.18s}.student-card:hover{transform:translateY(-2px);border-color:#a7f3d0;box-shadow:0 14px 30px rgba(15,23,42,.08)}.student-card.rank-1{border-color:#fcd34d;background:linear-gradient(90deg,#fffbeb,#fff);box-shadow:0 12px 28px rgba(245,158,11,.12)}.student-card.rank-2{border-color:#cbd5e1;background:linear-gradient(90deg,#f8fafc,#fff)}.student-card.rank-3{border-color:#fed7aa;background:linear-gradient(90deg,#fff7ed,#fff)}.rank-badge{display:grid;place-items:center;width:42px;height:42px;border:4px solid #fff;border-radius:50%;background:#f1f5f9;color:#64748b;font-weight:800;box-shadow:0 3px 10px rgba(15,23,42,.1)}.rank-1 .rank-badge{background:linear-gradient(135deg,#fcd34d,#f59e0b);color:#fff}.rank-2 .rank-badge{background:linear-gradient(135deg,#cbd5e1,#64748b);color:#fff}.rank-3 .rank-badge{background:linear-gradient(135deg,#fdba74,#ea580c);color:#fff}.student-main,.balance{border:0;background:transparent}.student-main{display:flex;align-items:center;gap:12px;min-width:0;text-align:left}.student-main img{width:54px;height:54px;flex:0 0 54px;border:2px solid #fff;border-radius:17px;object-fit:cover;background:#f1f5f9;box-shadow:0 3px 10px rgba(15,23,42,.08)}.student-main span{min-width:0}.student-main strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}.student-main small{display:block;margin-top:3px;color:#64748b;font-weight:600}.balance{text-align:right}.balance small{display:block;color:#94a3b8;font-size:11px;font-weight:800}.balance strong{display:block;margin-top:2px;color:#059669;font-size:25px}.balance strong.negative{color:#e11d48}.balance em,.tx-money em{font-size:12px;font-style:normal;color:#94a3b8}.student-actions{display:flex;gap:6px}.student-actions button{width:44px;height:44px;border:0;border-radius:14px;background:#f1f5f9;color:#475569}.student-actions button span{display:none}.student-actions .deposit{background:#d1fae5;color:#047857}.student-actions .withdraw{background:#ffe4e6;color:#be123c}.recent-box{overflow:hidden;border:1px solid #e2e8f0;border-radius:25px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.04)}.recent-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.recent-title h2{margin:0;font-size:20px}.recent-title h2 i{margin-right:8px;color:#2563eb}.recent-title button{border:0;background:transparent;color:#047857;font-weight:800}.tx-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f5f9}.tx-row:last-child{border-bottom:0}.tx-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:14px}.tx-icon.deposit{background:#d1fae5;color:#059669}.tx-icon.withdraw{background:#ffe4e6;color:#e11d48}.tx-info{min-width:0}.tx-info strong,.tx-info small{display:block}.tx-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx-info small{margin-top:3px;color:#64748b;font-size:11px}.tx-money{font-size:21px}.tx-money.deposit{color:#059669}.tx-money.withdraw{color:#e11d48}.trash{width:35px;height:35px;border:0;border-radius:11px;background:#fff1f2;color:#e11d48}.empty{padding:42px;text-align:center;color:#94a3b8;font-weight:700}.empty i{display:block;margin-bottom:9px;font-size:30px}.backdrop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:15px;background:rgba(2,6,23,.66);backdrop-filter:blur(10px)}.modal{width:min(460px,100%);max-height:91vh;overflow:hidden;border-radius:27px;background:#fff;box-shadow:0 28px 80px rgba(2,6,23,.35);animation:pop .18s ease-out}.modal.wide{width:min(820px,100%)}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}.modal-close{position:absolute;right:25px;top:24px;z-index:2;width:35px;height:35px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff}.modal-body{max-height:91vh;overflow:auto}.modal-head{padding:20px 58px 20px 22px;background:#f8fafc;border-bottom:1px solid #e2e8f0}.modal-head.green{background:linear-gradient(135deg,#059669,#0f766e);color:#fff}.modal-head.red{background:linear-gradient(135deg,#e11d48,#be123c);color:#fff}.modal-head h3{margin:0}.form{display:grid;gap:14px;padding:21px}.form label{display:grid;gap:6px;color:#334155;font-size:13px;font-weight:800}.form label small{font-weight:500;color:#94a3b8}.form input{width:100%;padding:11px 12px;border:2px solid #e2e8f0;border-radius:12px;outline:none}.form input:focus{border-color:#10b981}.form-note{text-align:center;color:#64748b;font-size:13px}.pin{text-align:center;font-size:31px!important;font-weight:800;letter-spacing:.38em}.primary,.danger{border:0;border-radius:14px;padding:12px 15px;font-weight:800}.primary{background:#059669;color:#fff}.red-btn{background:#e11d48}.danger{background:#fff1f2;color:#e11d48}.error{margin:0;padding:9px;border-radius:10px;background:#fff1f2;color:#e11d48;text-align:center;font-size:12px;font-weight:800}.grid-form{display:grid;grid-template-columns:1fr 2fr;gap:10px}.form-actions{display:grid;grid-template-columns:1fr 2fr;gap:9px}.photo-picker{position:relative;width:108px;height:108px;margin:auto;border:2px dashed #cbd5e1;border-radius:27px;overflow:hidden;background:#f8fafc}.photo-picker img{width:100%;height:100%;object-fit:cover}.photo-picker span{position:absolute;inset:auto 5px 5px;padding:5px;border-radius:9px;background:rgba(15,23,42,.68);color:#fff;font-size:10px}.student-chip{padding:13px;border-radius:15px;background:#f8fafc;text-align:center;font-weight:800}.student-chip small{display:block;margin-top:3px;color:#64748b}.amount{font-size:25px!important;font-weight:800}.all-transactions{max-height:72vh;overflow:auto}.detail-panel{width:min(1080px,100%);max-height:94vh;overflow:auto;border-radius:30px;background:#f8fafc;box-shadow:0 28px 80px rgba(2,6,23,.35)}.detail-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #e2e8f0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}.detail-person{display:flex;align-items:center;gap:11px}.detail-person img{width:50px;height:50px;border-radius:16px;object-fit:cover}.detail-person h3,.detail-person p{margin:0}.detail-person p{margin-top:2px;color:#64748b;font-size:12px}.detail-buttons{display:flex;gap:7px}.detail-buttons button{height:38px;border:0;border-radius:12px;padding:0 13px;background:#e2e8f0;color:#475569;font-weight:800}.detail-buttons button:last-child{width:38px;padding:0;border-radius:50%}.detail-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;padding:17px}.detail-left{display:grid;gap:15px}.balance-hero{padding:22px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#059669,#0f766e);box-shadow:0 15px 34px rgba(5,150,105,.22)}.balance-hero>small{color:#d1fae5;font-weight:800}.balance-hero>strong{display:block;margin:5px 0 12px;font-size:49px}.balance-hero>strong em{font-size:17px;font-style:normal;color:#d1fae5}.sensitive{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}.sensitive div{padding:9px;border-radius:12px;background:rgba(255,255,255,.1);font-size:11px}.sensitive strong{display:block;margin-top:3px}.chart-card{padding:17px;border:1px solid #e2e8f0;border-radius:24px;background:#fff}.chart-card h4{margin:0 0 12px}.chart{height:285px}.detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-stat{padding:14px;border-radius:17px;background:#ecfdf5;color:#047857}.detail-stat.withdraw{background:#fff1f2;color:#be123c}.detail-stat small,.detail-stat strong{display:block}.detail-stat strong{margin-top:3px;font-size:23px}.history-card{display:flex;flex-direction:column;max-height:690px;border:1px solid #e2e8f0;border-radius:24px;background:#fff;overflow:hidden}.history-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:800}.history-head span{padding:4px 8px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px}.history-list{overflow:auto}.loading{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.58);backdrop-filter:blur(8px)}.loading-box{padding:24px 30px;border-radius:23px;background:#fff;text-align:center;box-shadow:0 22px 70px rgba(2,6,23,.35)}.loading-box i{font-size:35px;color:#059669}.loading-box p{margin:10px 0 0;font-weight:800}.toast{position:fixed;left:50%;bottom:22px;z-index:250;display:flex;align-items:center;gap:10px;max-width:90vw;padding:12px 17px;border-radius:15px;background:#0f172a;color:#fff;font-size:13px;font-weight:800;box-shadow:0 18px 45px rgba(2,6,23,.28);opacity:0;transform:translate(-50%,70px);transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast i{color:#34d399}.toast i.warning{color:#fbbf24}
+    @media(max-width:800px){.brand-row{align-items:flex-start;flex-direction:column}.teacher-actions{justify-content:flex-start}.dashboard-grid,.detail-grid{grid-template-columns:1fr}.section-head{align-items:stretch;flex-direction:column}.search{width:100%}.student-card{grid-template-columns:auto 1fr auto}.student-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);padding-top:10px;border-top:1px solid #f1f5f9}.student-actions button{width:auto;height:38px}.student-actions button span{display:inline;margin-left:5px}.detail-panel{min-height:100%;border-radius:24px}.backdrop{padding:6px}.chart{height:235px}}
+    @media(max-width:560px){.wrap{padding:17px 13px}.brand h1{font-size:25px}.brand small{font-size:12px}.logo-box{width:62px;height:62px;flex-basis:62px}.teacher-actions button{padding:9px 11px;font-size:12px}.dashboard{padding:15px;border-radius:25px}.total-card{padding:18px}.total-number{font-size:43px}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:19px}.student-card{gap:9px;padding:12px}.rank-badge{width:34px;height:34px;border-width:3px}.student-main img{width:45px;height:45px;flex-basis:45px}.student-main strong{font-size:14px}.balance strong{font-size:19px}.tx-row{gap:8px;padding:12px}.tx-icon{width:37px;height:37px}.tx-info strong{font-size:13px}.tx-money{font-size:17px}.detail-grid{padding:10px}.balance-hero>strong{font-size:39px}.sensitive{grid-template-columns:1fr}.form-actions{grid-template-columns:1fr}}
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Navbar -->
-    <nav id="navbar" class="text-white p-4 shadow-md sticky top-0 z-10 transition-colors duration-300 bg-emerald-600">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-2 text-xl font-bold">
-                <i class="fa-solid fa-piggy-bank text-2xl"></i>
-                <span>ระบบเก็บออมเงิน ป.5</span>
-                <span id="nav-badge" class="bg-emerald-500/50 text-xs px-2 py-1 rounded-full flex items-center gap-1 border border-emerald-400 ml-2">
-                    <i class="fa-solid fa-eye"></i> โหมดผู้ปกครอง
-                </span>
-            </div>
-            
-            <div id="nav-actions" class="flex gap-2"></div>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="top-row">
+        <div class="status-pill"><span id="connection-dot" class="dot loading"></span><span id="connection-text">กำลังเชื่อมต่อข้อมูล</span></div>
+        <div class="mode-switch"><button id="teacher-btn" class="mode"><i class="fa-solid fa-lock"></i> โหมดครู</button><button id="viewer-btn" class="mode active"><i class="fa-solid fa-eye"></i> โหมดดู</button></div>
+      </div>
+      <div class="brand-row">
+        <div class="brand">
+          <button id="logo-box" class="logo-box" aria-label="ตราโรงเรียน"><img id="school-logo" class="hidden" alt="ตราโรงเรียน"><i id="default-logo" class="fa-solid fa-piggy-bank"></i><span id="logo-hint" class="logo-hint hidden"><i class="fa-solid fa-camera"></i></span></button>
+          <input id="logo-file" class="hidden" type="file" accept="image/*">
+          <div><p>Student Savings</p><h1>ระบบออมเงิน ป.5</h1><small>ปลูกฝังนิสัยรักการออม สร้างวินัยทางการเงิน</small></div>
         </div>
-    </nav>
-
-    <!-- Main Content Grid -->
-    <main class="max-w-6xl mx-auto w-full p-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
-        
-        <!-- Sidebar: Student List -->
-        <div id="sidebar-container" class="lg:col-span-4 block">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-8rem)]">
-                <div class="p-4 bg-slate-100 border-b border-slate-200 flex justify-between items-center shrink-0">
-                    <h2 class="font-semibold text-slate-700 flex items-center gap-2">
-                        <i class="fa-solid fa-users"></i> รายชื่อนักเรียน
-                    </h2>
-                    <span id="grand-total-badge" class="text-xs px-2 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800">
-                        รวม 0 ฿
-                    </span>
-                </div>
-                
-                <div class="overflow-y-auto flex-1 no-scrollbar">
-                    <ul id="student-list" class="divide-y divide-slate-100"></ul>
-                </div>
-
-                <!-- Add Student Form (Admin Only) -->
-                <div id="add-student-container" class="hidden p-4 bg-indigo-50 border-t border-indigo-100 shrink-0">
-                    <form onsubmit="app.handleAddStudent(event)" class="flex gap-2">
-                        <input type="text" id="new-student-name" placeholder="เพิ่มชื่อนักเรียนใหม่..." class="flex-1 px-3 py-2 text-sm border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-user-plus"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Panel: Transactions & Chart -->
-        <div id="main-panel-container" class="lg:col-span-8 hidden lg:block"></div>
-
-    </main>
-
-    <!-- Hidden file input for uploading images -->
-    <input type="file" id="hidden-image-input" class="hidden" accept="image/*" onchange="app.handleImageChange(event)">
-
-    <!-- Modal Login -->
-    <div id="login-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm">
-            <h3 class="text-xl font-bold mb-2 flex items-center gap-2 text-slate-800">
-                <i class="fa-solid fa-lock text-indigo-600"></i> ยืนยันตัวตนผู้ดูแล
-            </h3>
-            <p class="text-sm text-slate-500 mb-4">กรุณาใส่รหัสผ่านเพื่อเข้าสู่ระบบผู้ดูแล</p>
-            
-            <form onsubmit="app.handleLogin(event)">
-                <input type="password" id="admin-password" placeholder="รหัสผ่าน" class="w-full p-3 border rounded-xl mb-2 focus:outline-none focus:ring-2 transition-all border-slate-200 focus:ring-indigo-500" autofocus>
-                <p id="login-error" class="hidden text-red-500 text-xs mb-3">รหัสผ่านไม่ถูกต้อง</p>
-                
-                <div class="flex justify-end gap-2 mt-4">
-                    <button type="button" onclick="app.closeLoginModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium">เข้าสู่ระบบ</button>
-                </div>
-            </form>
-        </div>
+        <div id="teacher-actions" class="teacher-actions hidden"><button id="save-btn"><i class="fa-solid fa-cloud-arrow-up"></i>บันทึก</button><button id="print-btn"><i class="fa-solid fa-file-pdf"></i>รายงาน PDF</button><button id="export-btn"><i class="fa-solid fa-file-excel"></i>Excel</button><button id="add-btn"><i class="fa-solid fa-user-plus"></i>เพิ่มนักเรียน</button></div>
+      </div>
     </div>
+  </header>
 
-    <!-- Export Modal -->
-    <div id="export-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[55] p-4">
-        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm">
-            <h3 class="text-xl font-bold mb-2 flex items-center gap-2 text-slate-800" id="export-modal-title">
-                <i class="fa-solid fa-file-export text-indigo-600"></i> ตัวเลือกการส่งออก
-            </h3>
-            <p class="text-sm text-slate-500 mb-4">เลือกช่วงเวลาของข้อมูลที่ต้องการส่งออก</p>
-            
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-slate-700 mb-1">เลือกเดือน</label>
-                <select id="export-month-select" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                    <option value="all">ข้อมูลทั้งหมด</option>
-                </select>
-            </div>
-            
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" onclick="app.closeExportModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
-                <button type="button" onclick="app.confirmExport()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-download"></i> ดาวน์โหลด
-                </button>
-            </div>
-        </div>
+  <main class="main">
+    <section class="dashboard">
+      <div class="dashboard-grid">
+        <div class="total-card"><div class="total-title"><i class="fa-solid fa-wallet"></i><span>ยอดเงินออมรวมของนักเรียน</span></div><div class="total-number"><strong id="grand-total">0</strong> <span>บาท</span></div><span id="updated" class="updated">อัปเดตล่าสุด -</span></div>
+        <div class="stats"><div class="stat"><i class="fa-solid fa-users"></i><small>นักเรียนทั้งหมด</small><strong><span id="student-count">0</span> คน</strong></div><div class="stat deposit"><i class="fa-solid fa-arrow-down"></i><small>ฝากสะสม</small><strong><span id="deposit-total">0</span></strong></div><div class="stat withdraw"><i class="fa-solid fa-arrow-up"></i><small>ถอนสะสม</small><strong><span id="withdraw-total">0</span></strong></div><div class="stat tx"><i class="fa-solid fa-receipt"></i><small>รายการทั้งหมด</small><strong><span id="tx-count">0</span></strong></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><div><h2><i class="fa-solid fa-trophy"></i>ตารางอันดับนักออมเงิน</h2><p>เรียงตามยอดคงเหลือปัจจุบัน คลิกที่รายชื่อเพื่อดูรายละเอียด</p></div><label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="search" type="search" placeholder="ค้นหาชื่อ หรือเลขที่..."></label></div>
+      <div id="student-list" class="student-list"></div>
+    </section>
+
+    <section><div class="recent-title"><h2><i class="fa-solid fa-clock-rotate-left"></i>ประวัติทำรายการล่าสุด</h2><button id="recent-more">ดูทั้งหมด</button></div><div id="recent-list" class="recent-box"></div></section>
+  </main>
+
+  <div id="modal-backdrop" class="backdrop"><div id="modal-content" class="modal"><button id="modal-close" class="modal-close"><i class="fa-solid fa-xmark"></i></button><div id="modal-body" class="modal-body"></div></div></div>
+
+  <div id="detail-backdrop" class="backdrop">
+    <div class="detail-panel">
+      <div class="detail-head"><div class="detail-person"><img id="detail-photo" alt="รูปนักเรียน"><div><h3 id="detail-name"></h3><p id="detail-number"></p></div></div><div class="detail-buttons"><button id="detail-edit" class="hidden"><i class="fa-solid fa-pen"></i> แก้ไข</button><button id="detail-close"><i class="fa-solid fa-xmark"></i></button></div></div>
+      <div class="detail-grid">
+        <div class="detail-left"><div class="balance-hero"><small>ยอดเงินคงเหลือ</small><strong><span id="detail-balance">0</span> <em>บาท</em></strong><div id="detail-sensitive" class="sensitive hidden"><div>เลขบัตรประชาชน<strong id="detail-id-card">-</strong></div><div>บัญชีธนาคาร<strong id="detail-bank">-</strong></div></div></div><div class="chart-card"><h4><i class="fa-solid fa-chart-line" style="color:#059669;margin-right:7px"></i>แนวโน้มยอดเงินออม</h4><div class="chart"><canvas id="savings-chart"></canvas></div></div><div class="detail-stats"><div class="detail-stat"><small>ฝากทั้งหมด</small><strong><span id="detail-deposits">0</span> บาท</strong></div><div class="detail-stat withdraw"><small>ถอนทั้งหมด</small><strong><span id="detail-withdrawals">0</span> บาท</strong></div></div></div>
+        <div class="history-card"><div class="history-head"><span style="background:transparent;padding:0;font-size:15px;color:#0f172a"><i class="fa-solid fa-list-ul" style="color:#2563eb;margin-right:6px"></i>รายการเคลื่อนไหว</span><span id="detail-count">0 รายการ</span></div><div id="detail-history" class="history-list"></div></div>
+      </div>
     </div>
+  </div>
 
-    <!-- Custom Confirm Modal -->
-    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm text-center">
-            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500 text-2xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-800 mb-2">ยืนยันการดำเนินการ</h3>
-            <p id="confirm-message" class="text-sm text-slate-500 mb-6">คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?</p>
-            <div class="flex justify-center gap-3">
-                <button onclick="app.closeConfirmModal()" class="px-5 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors font-medium">ยกเลิก</button>
-                <button id="confirm-btn" class="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">ยืนยัน</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-y-20 opacity-0 z-[100] flex items-center gap-3">
-        <i class="fa-solid fa-circle-check text-xl"></i>
-        <span id="toast-message" class="font-medium">ข้อความ</span>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex flex-col items-center justify-center z-[200]">
-        <div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center">
-            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-600 mb-4"></i>
-            <p id="loading-text" class="text-slate-700 font-medium">กำลังดำเนินการ...</p>
-        </div>
-    </div>
-
-    <script>
-        const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
-        const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-
-        // === นำ URL ของ Google Apps Script ที่คัดลอกมา มาวางแทนข้อความด้านล่างนี้เลยครับ ===
-        const GAS_URL = 'https://script.google.com/macros/s/AKfycbwoUhTOiOG-ODdA87oFWs3rDo0_aF7my4YcLVgU7HiqQmGAVJN6Omj_pU0MD1_U-0uo/exec';
-
-        const app = {
-            students: [],
-            transactions: [],
-            selectedStudentId: null,
-            viewMode: 'viewer', 
-            editingStudentId: null,
-            editStudentName: '',
-            uploadingStudentId: null,
-            chartInstance: null,
-            exportFormat: null,
-            confirmCallback: null,
-
-            async loadData() {
-                if (!GAS_URL || GAS_URL.includes('เอาลิงก์จาก')) {
-                    this.showToast('กรุณาใส่ลิงก์ GAS_URL ก่อนเริ่มใช้งานครับ');
-                    return;
-                }
-                this.showLoading(true, 'กำลังดึงข้อมูลจาก Google Sheets...');
-                try {
-                    const response = await fetch(GAS_URL);
-                    const data = await response.json();
-                    
-                    if (data.students && data.students.length > 0) this.students = data.students;
-                    if (data.transactions && data.transactions.length > 0) this.transactions = data.transactions;
-                    
-                    // หากยังไม่มีข้อมูลเลย ให้สร้างข้อมูลตั้งต้น
-                    if(this.students.length === 0) {
-                        this.students = [
-                            { id: 1, name: 'เด็กชายบัณฑิตวัฒน์ ทิศาครย์', image: '' },
-                            { id: 2, name: 'เด็กหญิงรัชนก ทับทิม', image: '' },
-                            { id: 3, name: 'เด็กหญิงธัญชนก ภัทรเคหะ', image: '' },
-                            { id: 4, name: 'เด็กหญิงกานต์ธิดา แซ่เล้า', image: '' },
-                            { id: 5, name: 'เด็กหญิงศิริรัศมี ระวังกัย', image: '' },
-                            { id: 6, name: 'เด็กหญิงทิพย์รัตน์ แซ่เล้า', image: '' }
-                        ];
-                    }
-                    this.renderAll();
-                } catch (error) {
-                    console.error('Error loading data:', error);
-                    this.showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล');
-                } finally {
-                    this.showLoading(false);
-                }
-            },
-
-            async saveData() {
-                if (!GAS_URL || GAS_URL.includes('เอาลิงก์จาก')) return;
-                this.showLoading(true, 'กำลังบันทึกข้อมูลลง Google Sheets...');
-                try {
-                    const response = await fetch(GAS_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            students: this.students,
-                            transactions: this.transactions
-                        })
-                    });
-                    const result = await response.json();
-                    if (result.status === 'success') {
-                        this.showToast('บันทึกข้อมูลเรียบร้อยแล้ว');
-                    } else throw new Error(result.message);
-                } catch (e) {
-                    this.showToast('ไม่สามารถบันทึกได้ กรุณาลองใหม่');
-                } finally {
-                    this.showLoading(false);
-                }
-            },
-
-            showLoading(show, text) {
-                const overlay = document.getElementById('loading-overlay');
-                if (show) {
-                    document.getElementById('loading-text').innerText = text;
-                    overlay.classList.remove('hidden');
-                } else overlay.classList.add('hidden');
-            },
-
-            showToast(message) {
-                const toast = document.getElementById('toast');
-                document.getElementById('toast-message').innerText = message;
-                toast.classList.remove('translate-y-20', 'opacity-0');
-                setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
-            },
-
-            getStudentTotals() {
-                const totals = {};
-                this.students.forEach(s => totals[s.id] = 0);
-                this.transactions.forEach(t => {
-                    if (totals[t.studentId] !== undefined) totals[t.studentId] += parseFloat(t.amount);
-                });
-                return totals;
-            },
-
-            getGrandTotal() {
-                const totals = this.getStudentTotals();
-                return Object.values(totals).reduce((sum, val) => sum + val, 0);
-            },
-
-            getSelectedStudentTransactions() {
-                return this.transactions.filter(t => t.studentId === this.selectedStudentId).sort((a, b) => new Date(b.date) - new Date(a.date));
-            },
-
-            getUniqueMonths() {
-                const months = new Set();
-                this.transactions.forEach(t => months.add(t.date.substring(0, 7)));
-                return Array.from(months).sort((a, b) => b.localeCompare(a));
-            },
-
-            formatMonthYear(yyyyMm) {
-                const [year, month] = yyyyMm.split('-');
-                return `${THAI_MONTHS_FULL[parseInt(month) - 1]} ${parseInt(year) + 543}`;
-            },
-
-            init() {
-                this.loadData();
-            },
-
-            renderAll() {
-                this.renderNavbar();
-                this.renderSidebar();
-                this.renderMainPanel();
-            },
-
-            renderNavbar() {
-                const nav = document.getElementById('navbar');
-                const badge = document.getElementById('nav-badge');
-                const actions = document.getElementById('nav-actions');
-
-                if (this.viewMode === 'admin') {
-                    nav.className = "text-white p-4 shadow-md sticky top-0 z-10 bg-indigo-700";
-                    badge.innerHTML = `<i class="fa-solid fa-shield-halved"></i> โหมดผู้ดูแล`;
-                    badge.className = "bg-indigo-500/50 text-xs px-2 py-1 rounded-full ml-2";
-                    actions.innerHTML = `
-                        <button onclick="app.saveData()" class="bg-amber-500 hover:bg-amber-400 px-3 py-2 rounded-lg text-sm font-medium border border-amber-500 shadow-sm flex items-center gap-1">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> <span>บันทึก</span>
-                        </button>
-                        <button onclick="app.openExportModal('csv')" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-lg text-sm font-medium ml-2 flex items-center gap-1">
-                            <i class="fa-solid fa-file-excel"></i> <span class="hidden sm:inline">Excel</span>
-                        </button>
-                        <button onclick="app.openExportModal('word')" class="bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded-lg text-sm font-medium ml-2 flex items-center gap-1">
-                            <i class="fa-solid fa-file-word"></i> <span class="hidden sm:inline">Word</span>
-                        </button>
-                        <button onclick="app.handleLogout()" class="bg-red-500 hover:bg-red-400 px-3 py-2 rounded-lg text-sm font-medium ml-2">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                        </button>
-                    `;
-                } else {
-                    nav.className = "text-white p-4 shadow-md sticky top-0 z-10 bg-emerald-600";
-                    badge.innerHTML = `<i class="fa-solid fa-eye"></i> โหมดผู้ปกครอง`;
-                    badge.className = "bg-emerald-500/50 text-xs px-2 py-1 rounded-full ml-2";
-                    actions.innerHTML = `
-                        <button onclick="app.openLoginModal()" class="bg-emerald-700 hover:bg-emerald-800 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-                            <i class="fa-solid fa-lock"></i> <span>เข้าสู่ระบบครู</span>
-                        </button>
-                    `;
-                }
-                const gb = document.getElementById('grand-total-badge');
-                gb.innerText = `รวม ${this.getGrandTotal()} ฿`;
-                gb.className = `text-xs px-2 py-1 rounded-full font-semibold ${this.viewMode === 'admin' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}`;
-            },
-
-            renderSidebar() {
-                const ul = document.getElementById('student-list');
-                const totals = this.getStudentTotals();
-                let html = '';
-                
-                this.students.forEach(student => {
-                    const isSelected = this.selectedStudentId === student.id;
-                    const isEditing = this.editingStudentId === student.id;
-                    const avatar = student.image || DEFAULT_AVATAR;
-                    
-                    if (isEditing) {
-                        html += `<li><div class="p-3 bg-indigo-50 flex gap-2"><input type="text" id="edit-name-${student.id}" value="${this.editStudentName}" class="flex-1 px-2 py-1 border rounded text-sm"><button onclick="app.saveEditStudent(${student.id})" class="p-1.5 bg-indigo-600 text-white rounded"><i class="fa-solid fa-check"></i></button></div></li>`;
-                    } else {
-                        const bg = isSelected ? (this.viewMode === 'admin' ? 'bg-indigo-50' : 'bg-emerald-50') : 'hover:bg-slate-50';
-                        const txt = isSelected ? (this.viewMode === 'admin' ? 'text-indigo-700' : 'text-emerald-700') : 'text-slate-700';
-                        
-                        html += `
-                        <li class="group flex">
-                            <button onclick="app.selectStudent(${student.id})" class="flex-1 text-left p-4 flex justify-between items-center ${bg}">
-                                <div class="flex items-center gap-3">
-                                    <img src="${avatar}" class="w-10 h-10 rounded-full object-cover shadow-sm bg-white">
-                                    <span class="font-medium ${txt}">${student.name}</span>
-                                </div>
-                                <span class="font-bold text-sm bg-white px-2 py-1 rounded border">${totals[student.id] || 0} ฿</span>
-                            </button>
-                            ${this.viewMode === 'admin' ? `
-                            <div class="flex items-center gap-1 bg-white pr-3">
-                                <button onclick="app.startEditStudent(${student.id}, '${student.name}')" class="p-2 text-slate-400 hover:text-indigo-600"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="app.promptDeleteStudent(${student.id})" class="p-2 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
-                            </div>` : ''}
-                        </li>`;
-                    }
-                });
-                
-                ul.innerHTML = html;
-                document.getElementById('add-student-container').style.display = this.viewMode === 'admin' ? 'block' : 'none';
-
-                if (window.innerWidth < 1024) {
-                    document.getElementById('sidebar-container').classList.toggle('hidden', !!this.selectedStudentId);
-                    document.getElementById('main-panel-container').classList.toggle('hidden', !this.selectedStudentId);
-                }
-            },
-
-            renderMainPanel() {
-                const container = document.getElementById('main-panel-container');
-                if (!this.selectedStudentId) {
-                    container.innerHTML = `<div class="bg-white rounded-2xl border p-12 text-center text-slate-400 flex flex-col items-center justify-center h-full"><i class="fa-solid fa-chart-pie text-6xl mb-4"></i><p>เลือกรายชื่อนักเรียนเพื่อดูข้อมูล</p></div>`;
-                    if(this.chartInstance) this.chartInstance.destroy();
-                    return;
-                }
-
-                const student = this.students.find(s => s.id === this.selectedStudentId);
-                const totalAmount = this.getStudentTotals()[student.id] || 0;
-                const txs = this.getSelectedStudentTransactions();
-                const avatar = student.image || DEFAULT_AVATAR;
-                const today = new Date().toISOString().split('T')[0];
-                
-                let html = `
-                <div class="flex flex-col gap-6">
-                    <button onclick="app.selectStudent(null)" class="lg:hidden text-slate-500 font-medium mb-2"><i class="fa-solid fa-arrow-left"></i> กลับ</button>
-                    
-                    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-                        <div class="p-6 border-b flex justify-between items-center bg-slate-50">
-                            <div class="flex items-center gap-4">
-                                <div class="relative group cursor-pointer w-20 h-20" ${this.viewMode === 'admin' ? `onclick="app.triggerImageUpload(${student.id})"` : ''}>
-                                    <img src="${avatar}" class="w-20 h-20 rounded-full object-cover border-2 shadow-sm bg-white">
-                                    ${this.viewMode === 'admin' ? `<div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"><i class="fa-solid fa-camera text-white"></i></div>` : ''}
-                                </div>
-                                <div>
-                                    <h2 class="text-2xl font-bold">${student.name}</h2>
-                                    <p class="text-emerald-600"><i class="fa-solid fa-award"></i> ยอดออมสะสม ${totalAmount} บาท</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        ${this.viewMode === 'admin' ? `
-                        <div class="p-6">
-                            <form onsubmit="app.handleSaveTransaction(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                <div><label class="text-xs">วันที่</label><input type="date" id="t-date" value="${today}" class="w-full p-2 border rounded" required></div>
-                                <div><label class="text-xs">จำนวนเงิน</label><input type="number" id="t-amount" class="w-full p-2 border rounded" required></div>
-                                <div><label class="text-xs">หมายเหตุ</label><input type="text" id="t-note" class="w-full p-2 border rounded"></div>
-                                <div class="flex items-end"><button type="submit" class="w-full bg-indigo-600 text-white p-2 rounded">บันทึก</button></div>
-                            </form>
-                        </div>` : ''}
-                    </div>
-
-                    <div class="bg-white rounded-2xl shadow-sm border p-6">
-                        <h3 class="font-semibold mb-4"><i class="fa-solid fa-chart-column"></i> สรุปรายเดือน</h3>
-                        <div class="h-64"><canvas id="myChart"></canvas></div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl shadow-sm border">
-                        <div class="p-4 bg-slate-50 border-b font-semibold">ประวัติฝากเงิน</div>
-                        <table class="w-full text-left">
-                            <thead class="bg-slate-50 border-b text-sm"><tr><th class="p-3">วันที่</th><th class="p-3">หมายเหตุ</th><th class="p-3 text-right">จำนวน</th>${this.viewMode === 'admin' ? '<th></th>' : ''}</tr></thead>
-                            <tbody class="divide-y text-sm">
-                                ${txs.length === 0 ? '<tr><td colspan="4" class="p-6 text-center text-slate-400">ไม่มีข้อมูล</td></tr>' : 
-                                  txs.map(t => `<tr><td class="p-3">${t.date}</td><td class="p-3">${t.note}</td><td class="p-3 text-right text-emerald-600">+${t.amount} ฿</td>${this.viewMode === 'admin' ? `<td class="p-3 text-center"><button onclick="app.promptDeleteTransaction(${t.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>`;
-                
-                container.innerHTML = html;
-                setTimeout(() => this.renderChart(), 50);
-            },
-
-            renderChart() {
-                const ctx = document.getElementById('myChart');
-                if(!ctx) return;
-                if(this.chartInstance) this.chartInstance.destroy();
-
-                const monthly = new Array(12).fill(0);
-                this.getSelectedStudentTransactions().forEach(t => monthly[new Date(t.date).getMonth()] += parseFloat(t.amount));
-                
-                this.chartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: { labels: THAI_MONTHS, datasets: [{ data: monthly, backgroundColor: 'rgba(79,70,229,0.3)', borderColor: 'rgb(79,70,229)', borderWidth: 1 }] },
-                    options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
-                });
-            },
-
-            selectStudent(id) { this.selectedStudentId = id; this.renderAll(); },
-            triggerImageUpload(id) { this.uploadingStudentId = id; document.getElementById('hidden-image-input').click(); },
-            
-            handleImageChange(e) {
-                const file = e.target.files[0];
-                if(!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let w = img.width, h = img.height;
-                        if(w > 150) { h *= 150/w; w = 150; }
-                        canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        
-                        const std = this.students.find(s => s.id === this.uploadingStudentId);
-                        if(std) std.image = canvas.toDataURL('image/jpeg', 0.6);
-                        this.renderAll();
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            },
-
-            openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); document.getElementById('admin-password').value=''; },
-            closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); },
-            handleLogin(e) {
-                e.preventDefault();
-                if(document.getElementById('admin-password').value === '0000') {
-                    this.viewMode = 'admin'; this.closeLoginModal(); this.renderAll();
-                } else document.getElementById('login-error').classList.remove('hidden');
-            },
-            handleLogout() { this.viewMode = 'viewer'; this.renderAll(); },
-
-            handleAddStudent(e) {
-                e.preventDefault();
-                const v = document.getElementById('new-student-name').value.trim();
-                if(!v) return;
-                this.students.push({ id: Date.now(), name: v, image: '' });
-                this.renderAll();
-            },
-            
-            promptDeleteStudent(id) { this.showConfirmModal("ลบนักเรียน?", () => { this.students = this.students.filter(s=>s.id!==id); this.transactions = this.transactions.filter(t=>t.studentId!==id); if(this.selectedStudentId===id) this.selectedStudentId=null; this.renderAll(); }); },
-            startEditStudent(id, name) { this.editingStudentId = id; this.editStudentName = name; this.renderSidebar(); },
-            saveEditStudent(id) { const s=this.students.find(s=>s.id===id); if(s) s.name=document.getElementById(`edit-name-${id}`).value; this.editingStudentId=null; this.renderAll(); },
-            
-            handleSaveTransaction(e) {
-                e.preventDefault();
-                this.transactions.push({ id: Date.now(), studentId: this.selectedStudentId, amount: parseFloat(document.getElementById('t-amount').value), date: document.getElementById('t-date').value, note: document.getElementById('t-note').value });
-                this.renderAll();
-            },
-            promptDeleteTransaction(id) { this.showConfirmModal("ลบรายการ?", () => { this.transactions = this.transactions.filter(t=>t.id!==id); this.renderAll(); }); },
-
-            showConfirmModal(msg, cb) { this.confirmCallback = cb; document.getElementById('confirm-message').innerText = msg; document.getElementById('confirm-modal').classList.remove('hidden'); },
-            closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); },
-            
-            openExportModal(format) {
-                this.exportFormat = format;
-                const sel = document.getElementById('export-month-select');
-                sel.innerHTML = '<option value="all">ทั้งหมด</option>' + this.getUniqueMonths().map(m => `<option value="${m}">${this.formatMonthYear(m)}</option>`).join('');
-                document.getElementById('export-modal').classList.remove('hidden');
-            },
-            closeExportModal() { document.getElementById('export-modal').classList.add('hidden'); },
-            confirmExport() {
-                const m = document.getElementById('export-month-select').value;
-                this.closeExportModal();
-                if(this.exportFormat === 'csv') this.exportCSV(m); else this.exportWord(m);
-            },
-
-            exportCSV(fm) {
-                let csv = "\uFEFFวันที่,ชื่อ,จำนวน,หมายเหตุ\n";
-                let txs = this.transactions;
-                if(fm !== 'all') txs = txs.filter(t => t.date.startsWith(fm));
-                txs.forEach(t => csv += `${t.date},${this.students.find(s=>s.id===t.studentId)?.name||''},${t.amount},${t.note}\n`);
-                
-                const b = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = "export.csv"; l.click();
-            },
-
-            exportWord(fm) {
-                let txs = this.transactions;
-                if(fm !== 'all') txs = txs.filter(t => t.date.startsWith(fm));
-                let html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>body{font-family:'TH Sarabun New',sans-serif;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid black;padding:5px;}</style></head><body><h2>รายงาน</h2><table><tr><th>วันที่</th><th>ชื่อ</th><th>จำนวน</th></tr>";
-                txs.forEach(t => html += `<tr><td>${t.date}</td><td>${this.students.find(s=>s.id===t.studentId)?.name||''}</td><td>${t.amount}</td></tr>`);
-                html += "</table></body></html>";
-                
-                const b = new Blob(['\ufeff', html], { type: 'application/msword' });
-                const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = "export.doc"; l.click();
-            }
-        };
-
-        document.getElementById('confirm-btn').onclick = () => { if(app.confirmCallback) app.confirmCallback(); app.closeConfirmModal(); };
-        window.addEventListener('resize', () => { if(app.selectedStudentId) app.renderSidebar(); });
-        
-        app.init();
-    </script>
+  <div id="loading" class="loading"><div class="loading-box"><i class="fa-solid fa-circle-notch fa-spin"></i><p id="loading-text">กำลังโหลดข้อมูล...</p></div></div>
+  <div id="toast" class="toast"><i id="toast-icon" class="fa-solid fa-circle-check"></i><span id="toast-text">ดำเนินการเรียบร้อย</span></div>
+  <script src="app.js"></script>
 </body>
 </html>
